@@ -447,9 +447,14 @@ function showPause(){
  const c=document.createElement('button');c.innerHTML='<b>⚙ 설정</b><span>진동 · 데미지 표시 · 체력바 · 소리</span>';c.onclick=pauseSet;
  ov.appendChild(a);ov.appendChild(c);ov.appendChild(b);ov.style.display='flex';
 }
+/* 전체화면: 켜 두면 화면을 누를 때 켜짐. 휴대폰은 풀려도 다음에 누를 때 다시 켜고, PC는 처음 한 번만 켬. 기기마다 따로 기억 */
+const FS={ok:!!document.fullscreenEnabled,want:true,used:false};try{FS.want=localStorage.getItem('tm_full')!=='0'}catch(e){}
+function goFull(){if(!FS.ok||document.fullscreenElement)return;FS.used=true;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+function fullRow(redraw){if(!FS.ok)return;mk('<b data-fs>🖥 전체화면 : '+(FS.want?'ON':'OFF')+'</b>',()=>{FS.want=!FS.want;try{localStorage.setItem('tm_full',FS.want?'1':'0')}catch(e){}if(FS.want)goFull();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});redraw()})}
+document.addEventListener('click',e=>{const t=e.target;if(FS.want&&(!FS.used||e.pointerType==='touch')&&!t.closest('input,textarea,select')&&!t.closest('button')?.querySelector('[data-fs]'))goFull()},true);
 function pauseSet(){
  ov.className='';ov.innerHTML='<h2>⚙ 설정</h2>';
- [['vib','📳 진동'],['dmg','💥 데미지 표시'],['hb','❤ 적 체력바 표시'],['snd','🔊 소리'],['fps','📊 FPS 표시']].forEach(([k,n])=>mk('<b>'+n+' : '+(OP[k]?'ON':'OFF')+'</b>',()=>{OP[k]=OP[k]?0:1;save();if(k=='vib')vib(60);pauseSet()}));
+ [['vib','📳 진동'],['dmg','💥 데미지 표시'],['hb','❤ 적 체력바 표시'],['snd','🔊 소리'],['fps','📊 FPS 표시']].forEach(([k,n])=>mk('<b>'+n+' : '+(OP[k]?'ON':'OFF')+'</b>',()=>{OP[k]=OP[k]?0:1;save();if(k=='vib')vib(60);pauseSet()}));fullRow(pauseSet);
  mk('<b>← 일시정지로</b>',()=>{paused=false;showPause()});
  paused=true;ov.style.display='flex';
 }
@@ -1497,7 +1502,7 @@ function lobby(){paused=true;[sw,qt,skb,exb,fkb].forEach(e=>e.style.display='non
  mk(IC.paw+'<b>펫</b><span>'+(SV.pet>=0?esc(CH[SV.pet].n):'미장착')+'</span>',()=>petScr(),g);
  mk(IC.img+'<b>배경</b><span>'+esc(bgn)+'</span>',()=>bgScr(),g);
  mk(IC.gear+'<b>설정</b><span>옵션</span>',()=>setScr(),g)}
-function setScr(m){scr('⚙ 설정',m);[['vib','📳 진동'],['dmg','💥 데미지 표시'],['hb','❤ 적 체력바 표시'],['snd','🔊 소리'],['fps','📊 FPS 표시']].forEach(([k,n])=>mk('<b>'+n+' : '+(OP[k]?'ON':'OFF')+'</b>',()=>{OP[k]=OP[k]?0:1;save();if(k=='vib')vib(60);setScr()}));
+function setScr(m){scr('⚙ 설정',m);[['vib','📳 진동'],['dmg','💥 데미지 표시'],['hb','❤ 적 체력바 표시'],['snd','🔊 소리'],['fps','📊 FPS 표시']].forEach(([k,n])=>mk('<b>'+n+' : '+(OP[k]?'ON':'OFF')+'</b>',()=>{OP[k]=OP[k]?0:1;save();if(k=='vib')vib(60);setScr()}));fullRow(setScr);
  mk('<b>'+DF().e+' 난이도 : '+DF().n+'</b><span>적 체력 ×'+DF().h+' · 코인 ×'+DF().c+' (눌러서 변경)</span>',()=>{SV.diff=(SV.diff+1)%3;save();setScr()});
  mk('<b>🏅 기록판</b><span>캐릭터별 최고 기록 TOP 5</span>',rkScr);
  const dk=SV.dl&&SV.dl.d==dkey(new Date());mk('<b>📅 출석 보상'+(dk?' (오늘 완료 · '+SV.dl.s+'일 연속)':'')+'</b><span>매일 접속 보상 · 연속 출석할수록 증가 (최대 7일차)</span>',()=>{const r=dailyClaim();setScr(r?'🪙 +'+r.c+' ('+r.st+'일 연속)':'오늘은 이미 받았어요')})}
@@ -1707,6 +1712,7 @@ nmd.onclick=e=>{if(e.target==nmd)nmd.style.display='none'};
  6) 파일명도 v버전으로 저장한다 (예: 강태민_v1_2_1.html). 버전을 올릴 때는 새 파일로 저장하고 이전 버전 파일은 정리한다.
  7) 주석만 고치는 등 게임 동작이 안 바뀌는 수정은 버전을 올리지 않는다. */
 const CHANGELOG=[
+{v:'1.11.0',d:'2026-12-28',t:'전체화면',n:['📱 화면을 한 번 누르면 주소창 없이 전체화면으로 바뀌어요','⚙ 설정과 일시정지 › 설정에서 끄고 켤 수 있어요','전체화면을 지원하지 않는 기기(아이폰 등)에서는 원래 화면 그대로 나와요']},
 {v:'1.10.0',d:'2026-12-10',t:'특별 스킨 3종',n:['🚀 구독맨 특별 스킨 「우주인」 (곰돌이 귀 우주 헬멧 + 레이저 총) · 변신 중에도 우주인 모습 그대로 커져요','😎 문휘곤 특별 스킨 「일진」 (검은 가죽 모자·조끼) · 걷기·달리기·발차기·넘어짐·춤 동작 모두 일진 모습으로 바뀌어요','👑 김수인 특별 스킨 「왕족」 (왕관·제복) · 걷기·먹기 동작 모두 왕족 모습으로 바뀌어요','🔓 다른 특별 스킨처럼 그 캐릭터의 칭호 3개를 모두 얻은 뒤 🪙 100,000코인으로 구매해요','✨ 장착하면 스킨 색 오라와 빛 입자가 캐릭터 주위를 돌아요']},
 {v:'1.9.0',d:'2026-12-09',t:'스테이지 · 무한 모드 리메이크',n:['🗺 스테이지가 5개씩 테마 챕터로 나뉘었어요 (🌲 숲 · 🏜 사막 · ❄ 얼음 · 🌋 용암 · 🌌 우주), 챕터마다 배경 색과 분위기 입자, 몬스터 성향이 달라요','📘 스테이지마다 규칙이 생겼어요: 🏃 질주(빠른 적) · 💎 보석 비(보석 2배, 적 체력 +30%) · ⭐ 엘리트 습격 · 👑 챕터 보스','⭐ 별 3개: 클리어 · 체력 50% 이상 · 제한 시간 안에 클리어 · 새 별마다 코인 보너스','🎁 챕터에서 별 15개를 모으면 챕터 보상을 받아요','👑 챕터 보스가 부하를 소환하고 조준 탄막을 쏘며, 체력이 절반 아래면 분노해요','♾ 무한 모드: 2분마다 📜 계약 카드 (강해지는 대신 적도 강해지고, 끝날 때 코인이 늘어요)','♾ 3·5·10·15·20·25·30분 돌파 보너스 코인 · 캐릭터별 최장 생존 기록 · 위험도 표시']},
 {v:'1.8.1',d:'2026-12-09',t:'밸런스 패치',n:['💗 김재혁: 공격력 1.3 → 2.4, 체력 90 → 100 (강화가 안 되는 캐릭터라 기본 성능을 올렸어요)','📹 구독맨: 공격력 3 → 3.5 · 구독 버튼 드롭 1% → 4% (촬영 모드를 훨씬 자주 볼 수 있어요)','🛡 이상채: 강화 1레벨당 공격력 +0.5% → +3%','🦵 문휘곤: 발차기 뒤 쓰러져 있는 시간 1.8초 → 1.2초','🍙 김수인: 먹기 코인 적 1마리당 500 → 100 (여전히 코인 1등이지만 한 판에 수만 코인이 나오던 건 줄였어요)','🌱 농장: 작물이 비쌀수록 오래 자라요 (당근 3분 → 강화할 때마다 +1분, 황금사과 13분) · 강화할수록 시간당 수익은 계속 올라가요','🏚 헛간 대기시간 20초 → 45초']},
