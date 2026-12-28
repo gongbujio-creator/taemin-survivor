@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>강태민</title>
+<style>
+  html,body{margin:0;height:100%;background:#151a30;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#eef}
+  .box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box}
+  h1{margin:0;font-size:30px;color:#ffd36a;text-shadow:0 3px 0 #6b3d00}
+  .bar{width:180px;height:10px;border-radius:99px;background:#262d5a;overflow:hidden}
+  .bar i{display:block;height:100%;width:40%;background:#f2b632;border-radius:99px;animation:go 1s ease-in-out infinite alternate}
+  @keyframes go{from{margin-left:0}to{margin-left:60%}}
+  p{margin:0;font-size:14px;opacity:.8}
+  a{color:#ffd36a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="box"><h1>강태민</h1><div class="bar"><i></i></div><p id="msg">최신 버전을 찾는 중…</p></div>
+<script>
+// 저장소에 올라간 「강태민_vX_Y_Z.html」 중 가장 높은 버전을 찾아, 주소를 바꾸지 않고 이 페이지에 띄워요.
+// 새 버전은 파일 이름 그대로 올리기만 하면 돼요. (이 index.html은 다시 바꿀 필요 없음)
+(async () => {
+  const REPO = 'gongbujio-creator/taemin-survivor', KEY = 'tms_latest_file';
+  const msg = t => { document.getElementById('msg').innerHTML = t; };
+  const ver = n => { const m = n.match(/^강태민_v(\d+)_(\d+)_(\d+)\.html$/); return m ? [+m[1], +m[2], +m[3]] : null; };
+  const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  // 주소는 그대로 두고, 최신 버전 파일을 받아와 이 페이지에 바로 띄워요(바로가기 주소가 안 바뀜).
+  const goTo = async name => {
+    try { localStorage.setItem(KEY, name); } catch (e) { }
+    try {
+      msg('불러오는 중…');
+      const r = await fetch(encodeURIComponent(name) + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const html = await r.text();
+      const icons = [...document.querySelectorAll('link[rel*=icon]')].map(l => l.outerHTML).join('');      // 사이트 아이콘은 이 페이지 것을 그대로 이어서 씀
+      document.open(); document.write(html.replace('<head>', () => '<head>' + icons)); document.close();
+    } catch (e) { location.replace(encodeURIComponent(name) + location.search + location.hash); }
+  };
+  let cached = null; try { cached = localStorage.getItem(KEY); } catch (e) { }
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO + '/contents/?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const files = (await r.json()).map(f => f.name).filter(n => ver(n));
+    if (!files.length) throw new Error('게임 파일이 없어요');
+    files.sort((a, b) => cmp(ver(b), ver(a)));
+    await goTo(files[0]);
+  } catch (e) {
+    // GitHub API가 막히면(시간당 횟수 제한 등) latest.txt → 마지막으로 연 버전 순서로 시도
+    try {
+      const t = (await (await fetch('latest.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (ver(t)) { await goTo(t); return; }
+    } catch (e2) { }
+    if (cached) { await goTo(cached); return; }
+    msg('최신 버전을 찾지 못했어요 (' + e.message + ').<br><a href="">다시 시도</a>');
+  }
+})();
+</script>
+</body>
+</html>
