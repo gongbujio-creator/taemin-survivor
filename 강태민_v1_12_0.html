@@ -1712,6 +1712,7 @@ nmd.onclick=e=>{if(e.target==nmd)nmd.style.display='none'};
  6) 파일명도 v버전으로 저장한다 (예: 강태민_v1_2_1.html). 버전을 올릴 때는 새 파일로 저장하고 이전 버전 파일은 정리한다.
  7) 주석만 고치는 등 게임 동작이 안 바뀌는 수정은 버전을 올리지 않는다. */
 const CHANGELOG=[
+{v:'1.12.0',d:'2026-12-29',t:'로그인',n:['👤 ⚙ 설정 맨 위에서 강태민 RPG 계정으로 로그인하면 코인 · 캐릭터 · 펫 · 농장 · 기록이 서버에 저장돼요','📱 폰을 바꿔도 로그인하면 이어서 할 수 있어요 (내가 올린 배경 사진과 하던 판은 그 기기에만 남아요)','로그인하지 않아도 지금처럼 할 수 있어요']},
 {v:'1.11.0',d:'2026-12-28',t:'전체화면',n:['📱 화면을 한 번 누르면 주소창 없이 전체화면으로 바뀌어요','⚙ 설정과 일시정지 › 설정에서 끄고 켤 수 있어요','전체화면을 지원하지 않는 기기(아이폰 등)에서는 원래 화면 그대로 나와요']},
 {v:'1.10.0',d:'2026-12-10',t:'특별 스킨 3종',n:['🚀 구독맨 특별 스킨 「우주인」 (곰돌이 귀 우주 헬멧 + 레이저 총) · 변신 중에도 우주인 모습 그대로 커져요','😎 문휘곤 특별 스킨 「일진」 (검은 가죽 모자·조끼) · 걷기·달리기·발차기·넘어짐·춤 동작 모두 일진 모습으로 바뀌어요','👑 김수인 특별 스킨 「왕족」 (왕관·제복) · 걷기·먹기 동작 모두 왕족 모습으로 바뀌어요','🔓 다른 특별 스킨처럼 그 캐릭터의 칭호 3개를 모두 얻은 뒤 🪙 100,000코인으로 구매해요','✨ 장착하면 스킨 색 오라와 빛 입자가 캐릭터 주위를 돌아요']},
 {v:'1.9.0',d:'2026-12-09',t:'스테이지 · 무한 모드 리메이크',n:['🗺 스테이지가 5개씩 테마 챕터로 나뉘었어요 (🌲 숲 · 🏜 사막 · ❄ 얼음 · 🌋 용암 · 🌌 우주), 챕터마다 배경 색과 분위기 입자, 몬스터 성향이 달라요','📘 스테이지마다 규칙이 생겼어요: 🏃 질주(빠른 적) · 💎 보석 비(보석 2배, 적 체력 +30%) · ⭐ 엘리트 습격 · 👑 챕터 보스','⭐ 별 3개: 클리어 · 체력 50% 이상 · 제한 시간 안에 클리어 · 새 별마다 코인 보너스','🎁 챕터에서 별 15개를 모으면 챕터 보상을 받아요','👑 챕터 보스가 부하를 소환하고 조준 탄막을 쏘며, 체력이 절반 아래면 분노해요','♾ 무한 모드: 2분마다 📜 계약 카드 (강해지는 대신 적도 강해지고, 끝날 때 코인이 늘어요)','♾ 3·5·10·15·20·25·30분 돌파 보너스 코인 · 캐릭터별 최장 생존 기록 · 위험도 표시']},
@@ -2449,6 +2450,13 @@ const _d=draw;draw=function(){_d();if(!on()||document.body.dataset.hub==='1')ret
  const b=(INF.got.length?'📜'+INF.got.map(i=>CT[i].e).join('')+' ×'+INF.cm.toFixed(2)+(best?' · ':''):'')+(best?(t>best?'🏆 신기록!':'최장 '+Math.floor(best/60)+':'+String(best%60).padStart(2,'0')):'');
  if(b){ctx.font='11px sans-serif';ctx.strokeText(b,W/2,top+55);ctx.fillStyle=t>best&&best?'#ffd166':'#fff';ctx.fillText(b,W/2,top+55)}
  ctx.restore()};
+})();
+
+(function(){
+/* ===== 1.12.0 : 계정 (로그인 창과 서버 저장은 gongbujio-creator.github.io/account.js, index.html이 먼저 불러 둔 경우에만 보임) ===== */
+const A=window.TaeminAccount;if(!A)return;
+const _ss=setScr;setScr=function(m){_ss(m);const f=ov.querySelector('button'),on=!!A.auth||!!A.token(),b=mk('<b>👤 '+(on?'계정 : '+esc(A.label()):'로그인')+'</b><span>'+(on?'기록이 서버에 저장돼요':'폰을 바꿔도 이어서 할 수 있어요')+'</span>',()=>A.open());b.dataset.acc=1;if(f)ov.insertBefore(b,f)};
+A.on(()=>{if(ov.querySelector('[data-acc]')&&document.body.dataset.hub==='1'){const t=ov.scrollTop;setScr();ov.scrollTop=t}});
 })();
 </script>
 </body>
